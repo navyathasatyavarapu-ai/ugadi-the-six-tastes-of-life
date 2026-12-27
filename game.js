@@ -5,6 +5,7 @@
 // + Pachadi Preparation + Victory
 // + PAUSE / RESUME / MAIN MENU
 // + FALLING FLOWER PETALS + GLOWING DIYAS
+// + MOBILE TOUCH CONTROLS
 // ==========================================
 
 // STEP 1: CONNECT HTML ELEMENTS
@@ -19,6 +20,15 @@ const ctx = canvas.getContext("2d");
 const scoreDisplay = document.getElementById("score");
 const message = document.getElementById("message");
 const backgroundMusic = document.getElementById("backgroundMusic");
+
+// Mobile buttons
+const moveUpButton = document.getElementById("moveUp");
+const moveDownButton = document.getElementById("moveDown");
+const moveLeftButton = document.getElementById("moveLeft");
+const moveRightButton = document.getElementById("moveRight");
+
+const talkButton = document.getElementById("talkButton");
+const mixButton = document.getElementById("mixButton");
 
 // STEP 2: CREATE PLAYER
 
@@ -54,7 +64,6 @@ const petalColors = [
     "#f4a6c1"
 ];
 
-// Create 35 petals at different positions
 for (let i = 0; i < 35; i++) {
     flowerPetals.push({
         x: (i * 137) % canvas.width,
@@ -67,7 +76,6 @@ for (let i = 0; i < 35; i++) {
     });
 }
 
-// Draw and animate falling petals
 function drawFlowerPetals() {
 
     flowerPetals.forEach(function (petal, index) {
@@ -96,11 +104,9 @@ function drawFlowerPetals() {
 
         ctx.restore();
 
-        // Move petal downward
         petal.y += petal.speed;
         petal.x += Math.sin(animationTime + index) * 0.35;
 
-        // Bring petal back to the top
         if (petal.y > canvas.height + 10) {
             petal.y = -10;
             petal.x = (index * 137 + animationTime * 10) % canvas.width;
@@ -112,7 +118,6 @@ function drawFlowerPetals() {
     });
 
     ctx.globalAlpha = 1;
-
 }
 
 // STEP 4: DRAW GLOWING DIYAS
@@ -135,7 +140,6 @@ function drawDiyas() {
 
         ctx.save();
 
-        // Warm glowing light
         const glow = ctx.createRadialGradient(
             diya.x,
             diya.y - 10,
@@ -153,7 +157,6 @@ function drawDiyas() {
         ctx.arc(diya.x, diya.y - 10, glowSize + 12, 0, Math.PI * 2);
         ctx.fill();
 
-        // Diya base
         ctx.fillStyle = "#b76524";
         ctx.beginPath();
         ctx.ellipse(diya.x, diya.y, 17, 7, 0, 0, Math.PI * 2);
@@ -164,7 +167,6 @@ function drawDiyas() {
         ctx.ellipse(diya.x, diya.y - 2, 13, 5, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // Flickering flame
         ctx.fillStyle = "#ff8c00";
         ctx.beginPath();
         ctx.ellipse(
@@ -192,18 +194,135 @@ function drawDiyas() {
         ctx.fill();
 
         ctx.restore();
-
     });
-
 }
 
-// STEP 5: PAUSE SYSTEM
+// STEP 5: KEYBOARD CONTROLS
+
+const keys = {};
+
+// STEP 6: MOBILE TOUCH MOVEMENT
+
+function setupDirectionButton(button, direction) {
+
+    if (!button) return;
+
+    function startMoving(event) {
+        event.preventDefault();
+
+        if (!gameRunning || gamePaused) return;
+
+        keys[direction] = true;
+        button.classList.add("pressed");
+    }
+
+    function stopMoving(event) {
+        event.preventDefault();
+
+        keys[direction] = false;
+        button.classList.remove("pressed");
+    }
+
+    button.addEventListener("pointerdown", startMoving);
+    button.addEventListener("pointerup", stopMoving);
+    button.addEventListener("pointerleave", stopMoving);
+    button.addEventListener("pointercancel", stopMoving);
+    button.addEventListener("contextmenu", function (event) {
+        event.preventDefault();
+    });
+}
+
+setupDirectionButton(moveUpButton, "arrowup");
+setupDirectionButton(moveDownButton, "arrowdown");
+setupDirectionButton(moveLeftButton, "arrowleft");
+setupDirectionButton(moveRightButton, "arrowright");
+
+// STEP 7: MOBILE TALK BUTTON
+
+if (talkButton) {
+
+    talkButton.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+
+        if (!gameRunning || gamePaused) return;
+
+        interactWithVillager();
+    });
+
+    talkButton.addEventListener("contextmenu", function (event) {
+        event.preventDefault();
+    });
+}
+
+// STEP 8: MOBILE MIX BUTTON
+
+function startMixing() {
+
+    if (!gameRunning || gamePaused) return;
+
+    if (gamePhase === "pachadi" && !mixingStarted) {
+
+        mixingStarted = true;
+
+        message.textContent =
+            "🥣 Mixing all six tastes of Ugadi Pachadi...";
+
+        drawGame();
+    }
+}
+
+if (mixButton) {
+
+    mixButton.addEventListener("pointerdown", function (event) {
+        event.preventDefault();
+        startMixing();
+    });
+
+    mixButton.addEventListener("contextmenu", function (event) {
+        event.preventDefault();
+    });
+}
+
+// STEP 9: CLEAR TOUCH AND KEYBOARD CONTROLS
+
+function clearKeys() {
+
+    Object.keys(keys).forEach(function (key) {
+        keys[key] = false;
+    });
+
+    [
+        moveUpButton,
+        moveDownButton,
+        moveLeftButton,
+        moveRightButton
+    ].forEach(function (button) {
+
+        if (button) {
+            button.classList.remove("pressed");
+        }
+
+    });
+}
+
+// Stop movement if the user switches tabs or apps
+window.addEventListener("blur", clearKeys);
+
+document.addEventListener("visibilitychange", function () {
+    if (document.hidden) {
+        clearKeys();
+    }
+});
+
+// STEP 10: PAUSE SYSTEM
 
 function pauseGame() {
+
     if (!gameRunning || gamePaused) return;
 
     gamePaused = true;
     isMoving = false;
+
     clearKeys();
 
     if (backgroundMusic) {
@@ -215,9 +334,11 @@ function pauseGame() {
 }
 
 function resumeGame() {
+
     if (!gameRunning || !gamePaused) return;
 
     gamePaused = false;
+
     clearKeys();
 
     if (backgroundMusic) {
@@ -226,6 +347,7 @@ function resumeGame() {
 }
 
 function returnToMainMenu() {
+
     gameRunning = false;
     gamePaused = false;
 
@@ -239,13 +361,8 @@ function returnToMainMenu() {
     welcomeScreen.style.display = "block";
 }
 
-function clearKeys() {
-    Object.keys(keys).forEach(function (key) {
-        keys[key] = false;
-    });
-}
-
 function resetGame() {
+
     player.x = 450;
     player.y = 260;
 
@@ -272,15 +389,14 @@ function resetGame() {
     activeVillager = null;
     dialogueIndex = 0;
 
-    message.textContent = "Explore the village and collect all six ingredients!";
+    message.textContent =
+        "Explore the village and collect all six ingredients!";
 
     gamePaused = false;
     clearKeys();
 }
 
-// STEP 6: KEYBOARD CONTROLS
-
-const keys = {};
+// STEP 11: KEYBOARD EVENT LISTENERS
 
 document.addEventListener("keydown", function (event) {
 
@@ -291,11 +407,13 @@ document.addEventListener("keydown", function (event) {
     }
 
     if ((key === "p" || key === "escape") && !event.repeat) {
+
         if (gamePaused) {
             resumeGame();
         } else {
             pauseGame();
         }
+
         return;
     }
 
@@ -326,17 +444,15 @@ document.addEventListener("keydown", function (event) {
         !mixingStarted &&
         (key === " " || key === "enter")
     ) {
-        mixingStarted = true;
-        message.textContent = "🥣 Mixing all six tastes of Ugadi Pachadi...";
+        startMixing();
     }
-
 });
 
 document.addEventListener("keyup", function (event) {
     keys[event.key.toLowerCase()] = false;
 });
 
-// STEP 7: SIX UGADI INGREDIENTS
+// STEP 12: SIX UGADI INGREDIENTS
 
 const ingredients = [
     { name: "Neem", emoji: "🌿", x: 130, y: 110, collected: false },
@@ -347,7 +463,7 @@ const ingredients = [
     { name: "Salt", emoji: "🧂", x: 450, y: 440, collected: false }
 ];
 
-// STEP 8: INTERACTIVE VILLAGERS
+// STEP 13: INTERACTIVE VILLAGERS
 
 const villagers = [
     {
@@ -397,7 +513,7 @@ const villagers = [
 let activeVillager = null;
 let dialogueIndex = 0;
 
-// STEP 9: START GAME
+// STEP 14: START GAME
 
 startButton.addEventListener("click", function () {
 
@@ -410,10 +526,9 @@ startButton.addEventListener("click", function () {
 
     drawGame();
     requestAnimationFrame(gameLoop);
-
 });
 
-// STEP 10: PAUSE BUTTON CLICK CONTROLS
+// STEP 15: PAUSE BUTTON CLICK CONTROLS
 
 canvas.addEventListener("click", function (event) {
 
@@ -454,12 +569,10 @@ canvas.addEventListener("click", function (event) {
             pauseGame();
             return;
         }
-
     }
-
 });
 
-// STEP 11: DRAW PAUSE BUTTON
+// STEP 16: DRAW PAUSE BUTTON
 
 function drawPauseButton() {
 
@@ -475,10 +588,9 @@ function drawPauseButton() {
     ctx.textAlign = "center";
 
     ctx.fillText("⏸ PAUSE", 837, 36);
-
 }
 
-// STEP 12: DRAW PAUSE SCREEN
+// STEP 17: DRAW PAUSE SCREEN
 
 function drawPauseOverlay() {
 
@@ -522,13 +634,13 @@ function drawPauseOverlay() {
     ctx.fillStyle = "white";
     ctx.font = "bold 20px Arial";
     ctx.fillText("🏠 MAIN MENU", 450, 375);
-
 }
 
-// STEP 13: VILLAGER INTERACTION
+// STEP 18: VILLAGER INTERACTION
 
 function interactWithVillager() {
 
+    if (!gameRunning || gamePaused) return;
     if (gamePhase !== "village") return;
 
     if (activeVillager !== null) {
@@ -556,17 +668,15 @@ function interactWithVillager() {
             nearestDistance = distance;
             nearestVillager = villager;
         }
-
     });
 
     if (nearestVillager !== null) {
         activeVillager = nearestVillager;
         dialogueIndex = 0;
     }
-
 }
 
-// STEP 14: MOVE PLAYER
+// STEP 19: MOVE PLAYER
 
 function movePlayer() {
 
@@ -605,10 +715,9 @@ function movePlayer() {
     } else {
         walkFrame = 0;
     }
-
 }
 
-// STEP 15: DRAW BEAUTIFUL VILLAGE
+// STEP 20: DRAW BEAUTIFUL VILLAGE
 
 function drawVillage() {
 
@@ -662,10 +771,9 @@ function drawVillage() {
     ctx.fillStyle = "#fff4c2";
     ctx.font = "bold 23px Arial";
     ctx.fillText("HAPPY UGADI", 450, 45);
-
 }
 
-// STEP 16: DRAW TRADITIONAL HOUSES
+// STEP 21: DRAW TRADITIONAL HOUSES
 
 function drawHouse(x, y) {
 
@@ -735,10 +843,9 @@ function drawHouse(x, y) {
     ctx.beginPath();
     ctx.arc(x + 56, y + 85, 4, 0, Math.PI * 2);
     ctx.fill();
-
 }
 
-// STEP 17: DRAW TREES
+// STEP 22: DRAW TREES
 
 function drawTree(x, y) {
 
@@ -754,10 +861,9 @@ function drawTree(x, y) {
     ctx.beginPath();
     ctx.arc(x - 15, y - 10, 18, 0, Math.PI * 2);
     ctx.fill();
-
 }
 
-// STEP 18: DRAW MANGO LEAF TORAN
+// STEP 23: DRAW MANGO LEAF TORAN
 
 function drawToran() {
 
@@ -781,12 +887,10 @@ function drawToran() {
         ctx.beginPath();
         ctx.arc(x + 12, 100 + Math.sin(x) * 8, 6, 0, Math.PI * 2);
         ctx.fill();
-
     }
-
 }
 
-// STEP 19: DRAW RANGOLI
+// STEP 24: DRAW RANGOLI
 
 function drawRangoli(x, y) {
 
@@ -810,17 +914,15 @@ function drawRangoli(x, y) {
         ctx.arc(px, py, 12, 0, Math.PI * 2);
         ctx.fillStyle = colors[i];
         ctx.fill();
-
     }
 
     ctx.beginPath();
     ctx.arc(x, y, 9, 0, Math.PI * 2);
     ctx.fillStyle = "#e76f51";
     ctx.fill();
-
 }
 
-// STEP 20: DRAW POND
+// STEP 25: DRAW POND
 
 function drawPond(x, y) {
 
@@ -856,7 +958,6 @@ function drawPond(x, y) {
         ctx.beginPath();
         ctx.ellipse(rippleX, rippleY, rippleWidth, 3, 0, 0, Math.PI * 2);
         ctx.stroke();
-
     }
 
     ctx.restore();
@@ -867,10 +968,9 @@ function drawPond(x, y) {
     ctx.textAlign = "center";
     ctx.fillText("🪷", x - 35, y + 5 + lotusFloat);
     ctx.fillText("🪷", x + 35, y - 5 - lotusFloat);
-
 }
 
-// STEP 21: DRAW SWAYING FLOWERS AND GARDEN
+// STEP 26: DRAW SWAYING FLOWERS AND GARDEN
 
 function drawSwayingFlower(x, y, emoji, phase, size) {
 
@@ -886,7 +986,6 @@ function drawSwayingFlower(x, y, emoji, phase, size) {
     ctx.fillText(emoji, 0, 0);
 
     ctx.restore();
-
 }
 
 function drawGarden(x, y) {
@@ -904,12 +1003,10 @@ function drawGarden(x, y) {
         let flowerY = y + (i % 2) * 18;
 
         drawSwayingFlower(flowerX, flowerY, flowers[i], i, 24);
-
     }
-
 }
 
-// STEP 22: DRAW INGREDIENTS
+// STEP 27: DRAW INGREDIENTS
 
 function drawIngredients() {
 
@@ -920,12 +1017,10 @@ function drawIngredients() {
             ctx.textAlign = "center";
             ctx.fillText(item.emoji, item.x, item.y);
         }
-
     });
-
 }
 
-// STEP 23: DRAW INTERACTIVE VILLAGERS
+// STEP 28: DRAW INTERACTIVE VILLAGERS
 
 function drawVillagers() {
 
@@ -960,15 +1055,12 @@ function drawVillagers() {
 
             ctx.fillStyle = "#8b3a24";
             ctx.font = "bold 14px Arial";
-            ctx.fillText("Press E", villager.x, villager.y - 48);
-
+            ctx.fillText("TALK", villager.x, villager.y - 48);
         }
-
     });
-
 }
 
-// STEP 24: DRAW DIALOGUE BOX
+// STEP 29: DRAW DIALOGUE BOX
 
 function drawDialogue() {
 
@@ -1004,11 +1096,10 @@ function drawDialogue() {
     ctx.font = "bold 14px Arial";
     ctx.textAlign = "right";
 
-    ctx.fillText("Press E to continue", 810, 470);
-
+    ctx.fillText("TAP TALK or press E", 810, 470);
 }
 
-// STEP 25: DRAW ANIMATED VILLAGE BOY
+// STEP 30: DRAW ANIMATED VILLAGE BOY
 
 function drawPlayer() {
 
@@ -1130,10 +1221,9 @@ function drawPlayer() {
     ctx.fill();
 
     ctx.restore();
-
 }
 
-// STEP 26: COLLECT INGREDIENTS
+// STEP 31: COLLECT INGREDIENTS
 
 function collectIngredients() {
 
@@ -1165,18 +1255,13 @@ function collectIngredients() {
 
                     player.x = 450;
                     player.y = 260;
-
                 }
-
             }
-
         }
-
     });
-
 }
 
-// STEP 27: PACHADI PREPARATION SCENE
+// STEP 32: PACHADI PREPARATION SCENE
 
 function drawPachadiScene() {
 
@@ -1214,7 +1299,6 @@ function drawPachadiScene() {
         ctx.fillStyle = "#654321";
         ctx.fillText(item.name, item.x, item.y + 25);
         ctx.fillStyle = "#8b3a24";
-
     });
 
     ctx.fillStyle = "#c98735";
@@ -1244,7 +1328,6 @@ function drawPachadiScene() {
 
             ctx.font = "27px Arial";
             ctx.fillText(emoji, x, y);
-
         });
 
         ctx.save();
@@ -1265,21 +1348,19 @@ function drawPachadiScene() {
 
         ctx.font = "30px Arial";
         ctx.fillText("🥣", 450, 388);
-
     }
 
     ctx.fillStyle = "#654321";
     ctx.font = "bold 21px Arial";
 
     if (!mixingStarted) {
-        ctx.fillText("Press SPACE or ENTER to mix the ingredients!", 450, 490);
+        ctx.fillText("Tap MIX or press SPACE / ENTER!", 450, 490);
     } else {
         ctx.fillText("Mixing the six tastes... ✨", 450, 490);
     }
-
 }
 
-// STEP 28: VICTORY CELEBRATION SCENE
+// STEP 33: VICTORY CELEBRATION SCENE
 
 function drawVictoryScene() {
 
@@ -1300,7 +1381,6 @@ function drawVictoryScene() {
 
         ctx.fillStyle = confettiColors[i % confettiColors.length];
         ctx.fillRect(x, y, 7, 12);
-
     }
 
     ctx.fillStyle = "#8b3a24";
@@ -1321,10 +1401,9 @@ function drawVictoryScene() {
     ctx.fillStyle = "#8b3a24";
     ctx.font = "20px Arial";
     ctx.fillText("Thank you for celebrating Ugadi with us ❤️", 450, 465);
-
 }
 
-// STEP 29: DRAW COMPLETE GAME
+// STEP 34: DRAW COMPLETE GAME
 
 function drawGame() {
 
@@ -1343,20 +1422,17 @@ function drawGame() {
     } else if (gamePhase === "victory") {
 
         drawVictoryScene();
-
     }
 
-    // Festival effects appear during village and victory
     if (gamePhase === "village" || gamePhase === "victory") {
         drawDiyas();
         drawFlowerPetals();
     }
 
     drawPauseButton();
-
 }
 
-// STEP 30: MAIN GAME LOOP
+// STEP 35: MAIN GAME LOOP
 
 function gameLoop() {
 
@@ -1381,9 +1457,7 @@ function gameLoop() {
 
                 message.textContent =
                     "🎉 Happy Ugadi! You completed the festival adventure!";
-
             }
-
         }
 
         drawGame();
@@ -1392,9 +1466,7 @@ function gameLoop() {
 
         drawGame();
         drawPauseOverlay();
-
     }
 
     requestAnimationFrame(gameLoop);
-
 }
