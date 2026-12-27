@@ -1,7 +1,6 @@
-
 /* =================================
    UGADI - THE SIX TASTES OF LIFE
-   Beautiful Festival Main Menu
+   Beautiful Festival + Mobile Layout
 ================================= */
 
 * {
@@ -173,11 +172,6 @@ button:active {
     box-shadow: 0 10px 30px rgba(0,0,0,0.2);
 }
 
-#game-screen h2 {
-    color: #386641;
-    margin-top: 5px;
-}
-
 /* SCORE BOARD */
 
 #score-board {
@@ -204,6 +198,10 @@ button:active {
     border-radius: 12px;
 
     background: #9acb76;
+
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
 }
 
 /* GAME INSTRUCTIONS */
@@ -219,12 +217,24 @@ button:active {
     font-weight: bold;
 }
 
-/* SMALL SCREENS */
+/* MOBILE CONTROLS - HIDDEN ON DESKTOP */
 
-@media (max-width: 600px) {
+#mobile-controls {
+    display: none;
+}
+
+/* MOBILE SCREEN */
+
+@media (max-width: 768px) {
+
+    body {
+        align-items: flex-start;
+        padding: 12px 6px;
+    }
 
     #game-container {
         padding: 22px 15px;
+        width: 100%;
     }
 
     p {
@@ -236,7 +246,207 @@ button:active {
     }
 
     #game-screen {
+        width: 100%;
+        padding: 10px 7px;
+        border-radius: 14px;
+    }
+
+    #game-screen h2 {
+        font-size: 19px;
+    }
+
+    #score-board {
+        font-size: 15px;
         padding: 10px;
+    }
+
+    #gameCanvas {
+        width: 100%;
+        height: auto;
+        border-width: 3px;
+    }
+
+    /* MOBILE CONTROL PANEL */
+
+    #mobile-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
+
+        width: 100%;
+        margin: 18px auto 10px;
+        padding: 12px 5px;
+
+        background: linear-gradient(135deg, #fff0c2, #ffe0a3);
+        border: 2px solid #e9b949;
+        border-radius: 18px;
+
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    /* DIRECTION PAD */
+
+    .direction-controls {
+        display: grid;
+
+        grid-template-columns: 54px 54px 54px;
+        grid-template-rows: 54px 54px 54px;
+
+        gap: 5px;
+        justify-items: center;
+        align-items: center;
+    }
+
+    .direction-button {
+        width: 54px;
+        height: 54px;
+
+        max-width: none;
+        padding: 0;
+
+        border-radius: 13px;
+
+        background: linear-gradient(135deg, #588157, #386641);
+
+        color: white;
+        font-size: 23px;
+        font-weight: bold;
+
+        border: 2px solid #f4c95d;
+
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .direction-button:active,
+    .direction-button.pressed {
+        background: linear-gradient(135deg, #e76f51, #b23a2b);
+        transform: scale(0.92);
+    }
+
+    .up-button {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .left-button {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .dpad-center {
+        grid-column: 2;
+        grid-row: 2;
+
+        width: 54px;
+        height: 54px;
+
+        display: flex;
+        justify-content: center;
+        align-items: center;
+
+        font-size: 25px;
+
+        background: #fff8e7;
+        border-radius: 50%;
+        border: 2px solid #e9b949;
+    }
+
+    .right-button {
+        grid-column: 3;
+        grid-row: 2;
+    }
+
+    .down-button {
+        grid-column: 2;
+        grid-row: 3;
+    }
+
+    /* TALK AND MIX BUTTONS */
+
+    .action-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+
+        width: 125px;
+    }
+
+    .action-button {
+        width: 100%;
+        max-width: none;
+
+        min-height: 58px;
+        padding: 12px 8px;
+
+        font-size: 16px;
+        border-radius: 14px;
+
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .talk-button {
+        background: linear-gradient(135deg, #e76f51, #b23a2b);
+    }
+
+    .mix-button {
+        background: linear-gradient(135deg, #e5a323, #bd781b);
+    }
+
+    .action-button:active {
+        transform: scale(0.94);
+    }
+
+    #game-instructions {
+        font-size: 13px;
+        line-height: 1.5;
+    }
+
+    #message {
+        font-size: 16px;
+    }
+}
+
+/* VERY SMALL PHONES */
+
+@media (max-width: 380px) {
+
+    #mobile-controls {
+        gap: 10px;
+    }
+
+    .direction-controls {
+        grid-template-columns: 48px 48px 48px;
+        grid-template-rows: 48px 48px 48px;
+        gap: 4px;
+    }
+
+    .direction-button {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
+
+    .dpad-center {
+        width: 48px;
+        height: 48px;
+        font-size: 21px;
+    }
+
+    .action-controls {
+        width: 105px;
+    }
+
+    .action-button {
+        font-size: 14px;
+        min-height: 52px;
     }
 
 }
