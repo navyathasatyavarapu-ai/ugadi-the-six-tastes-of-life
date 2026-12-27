@@ -1,0 +1,255 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ugadi - The Six Tastes of Life</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Main Menu -->
+    <div id="game-container" class="main-menu">
+
+        <div class="menu-decoration">🌺 🌿 🌺</div>
+
+        <h1>🌸 UGADI 🌸</h1>
+
+        <h2>The Six Tastes of Life</h2>
+
+        <p class="welcome-text">
+            Welcome to our beautiful Telugu village!
+        </p>
+
+        <p>
+            The six ingredients of Ugadi Pachadi have disappeared.
+            Explore the village, meet its people, collect all six
+            ingredients and save the festival!
+        </p>
+
+        <div class="menu-buttons">
+            <button id="startButton">🎮 PLAY GAME</button>
+
+            <button id="howToPlayButton" class="secondary-button">
+                📖 HOW TO PLAY
+            </button>
+
+            <button id="storyButton" class="secondary-button">
+                🌼 FESTIVAL STORY
+            </button>
+
+            <button id="musicButton">🔇 Music: OFF</button>
+        </div>
+
+        <!-- How to Play -->
+        <div id="howToPlayPanel" class="info-panel" style="display:none;">
+
+            <h2>🎮 How to Play</h2>
+
+            <p>⬆️⬇️⬅️➡️ Use Arrow Keys or W A S D to move.</p>
+            <p>🥭 Walk near ingredients to collect them.</p>
+            <p>👵 Walk near villagers and press E to talk.</p>
+            <p>🥣 Collect all six ingredients and prepare Pachadi.</p>
+            <p>⌨️ Press SPACE or ENTER when prompted to mix Pachadi.</p>
+
+            <button id="closeHowToPlay" class="secondary-button">
+                CLOSE
+            </button>
+
+        </div>
+
+        <!-- Festival Story -->
+        <div id="storyPanel" class="info-panel" style="display:none;">
+
+            <h2>🌸 The Story of Ugadi</h2>
+
+            <p>
+                Ugadi marks the beginning of a new year in Telugu
+                tradition. It brings hope, happiness and fresh beginnings.
+            </p>
+
+            <p>Ugadi Pachadi has six special tastes:</p>
+
+            <p>🌿 Neem – Sadness</p>
+            <p>🍯 Jaggery – Happiness</p>
+            <p>🥭 Mango – Surprise</p>
+            <p>🌶️ Chilli – Anger</p>
+            <p>🍋 Tamarind – Challenges</p>
+            <p>🧂 Salt – Balance</p>
+
+            <p>
+                Together, they remind us that life is a mixture
+                of different experiences. Welcome every moment!
+            </p>
+
+            <button id="closeStory" class="secondary-button">
+                CLOSE
+            </button>
+
+        </div>
+
+        <div class="menu-decoration">🌼 HAPPY UGADI 🌼</div>
+
+    </div>
+
+
+    <!-- Game Screen -->
+    <div id="game-screen" style="display:none;">
+
+        <h2>🌿 Explore the Ugadi Village 🌿</h2>
+
+        <div id="score-board">
+            Ingredients Collected:
+            <span id="score">0</span> / 6
+        </div>
+
+        <canvas id="gameCanvas" width="900" height="520"></canvas>
+
+        <p id="game-instructions">
+            Use ARROW KEYS or W A S D to move.
+            Walk near ingredients to collect them!
+        </p>
+
+        <p id="message"></p>
+
+    </div>
+
+
+    <!-- Background Music -->
+    <audio
+        id="backgroundMusic"
+        src="./assets/ugadimusic.mp3"
+        loop
+        preload="auto">
+    </audio>
+
+
+    <script src="game.js"></script>
+
+
+    <!-- Menu and Music Controls -->
+    <script>
+
+        const ugadiAudioElement =
+            document.getElementById("backgroundMusic");
+
+        const ugadiMusicToggle =
+            document.getElementById("musicButton");
+
+        const ugadiStartControl =
+            document.getElementById("startButton");
+
+        const ugadiHowButton =
+            document.getElementById("howToPlayButton");
+
+        const ugadiStoryButton =
+            document.getElementById("storyButton");
+
+        const ugadiHowPanel =
+            document.getElementById("howToPlayPanel");
+
+        const ugadiStoryPanel =
+            document.getElementById("storyPanel");
+
+        const ugadiMenu =
+            document.getElementById("game-container");
+
+        const ugadiGameScreen =
+            document.getElementById("game-screen");
+
+        let ugadiMusicIsPlaying = false;
+
+
+        function ugadiPlayMusic() {
+
+            ugadiAudioElement.volume = 0.5;
+
+            ugadiAudioElement.play()
+                .then(function () {
+
+                    ugadiMusicIsPlaying = true;
+
+                    ugadiMusicToggle.textContent = "🎵 Music: ON";
+
+                })
+                .catch(function (error) {
+
+                    console.error("Music error:", error);
+
+                    ugadiMusicIsPlaying = false;
+
+                    ugadiMusicToggle.textContent = "🔇 Music: OFF";
+
+                });
+        }
+
+
+        ugadiStartControl.addEventListener("click", function () {
+
+            ugadiPlayMusic();
+
+            ugadiMenu.style.display = "none";
+
+            ugadiGameScreen.style.display = "block";
+
+        });
+
+
+        ugadiMusicToggle.addEventListener("click", function () {
+
+            if (ugadiMusicIsPlaying) {
+
+                ugadiAudioElement.pause();
+
+                ugadiMusicIsPlaying = false;
+
+                ugadiMusicToggle.textContent = "🔇 Music: OFF";
+
+            } else {
+
+                ugadiPlayMusic();
+
+            }
+
+        });
+
+
+        ugadiHowButton.addEventListener("click", function () {
+
+            ugadiHowPanel.style.display = "block";
+
+            ugadiStoryPanel.style.display = "none";
+
+        });
+
+
+        ugadiStoryButton.addEventListener("click", function () {
+
+            ugadiStoryPanel.style.display = "block";
+
+            ugadiHowPanel.style.display = "none";
+
+        });
+
+
+        document.getElementById("closeHowToPlay")
+            .addEventListener("click", function () {
+
+                ugadiHowPanel.style.display = "none";
+
+            });
+
+
+        document.getElementById("closeStory")
+            .addEventListener("click", function () {
+
+                ugadiStoryPanel.style.display = "none";
+
+            });
+
+    </script>
+
+</body>
+</html>
