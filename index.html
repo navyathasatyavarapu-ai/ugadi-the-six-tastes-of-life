@@ -1,255 +1,452 @@
+/* =================================
+   UGADI - THE SIX TASTES OF LIFE
+   Beautiful Festival + Mobile Layout
+================================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px 12px;
+    font-family: 'Trebuchet MS', Arial, sans-serif;
+
+    background:
+        radial-gradient(circle at top left, #fff2b2, transparent 40%),
+        linear-gradient(135deg, #fff0c2, #f7b267, #e76f51);
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* MAIN MENU */
+
+#game-container {
+    text-align: center;
+    background: rgba(255, 255, 255, 0.94);
+
+    padding: 35px;
+    border-radius: 28px;
+
+    max-width: 650px;
+    width: 95%;
+
+    border: 4px solid #f4c95d;
+
+    box-shadow:
+        0 15px 40px rgba(105, 45, 15, 0.25),
+        inset 0 0 20px rgba(255, 218, 120, 0.25);
+
+    animation: appear 0.8s ease;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.menu-decoration {
+    color: #b23a2b;
+    font-size: 25px;
+    font-weight: bold;
+    margin: 15px 0;
+    letter-spacing: 3px;
+}
+
+h1 {
+    font-size: clamp(42px, 8vw, 65px);
+    color: #b23a2b;
+    margin-bottom: 5px;
+    text-shadow: 2px 3px 2px rgba(0,0,0,0.12);
+}
+
+h2 {
+    color: #386641;
+}
+
+p {
+    color: #444;
+    font-size: 17px;
+    line-height: 1.7;
+}
+
+.welcome-text {
+    font-size: 20px;
+    font-weight: bold;
+    color: #a44a22;
+}
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ugadi - The Six Tastes of Life</title>
-    <link rel="stylesheet" href="style.css">
-</head>
+/* BUTTONS */
 
-<body>
+.menu-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 13px;
+    margin-top: 25px;
+}
 
-    <!-- Main Menu -->
-    <div id="game-container" class="main-menu">
+button {
+    background: linear-gradient(135deg, #e76f51, #c44536);
+    color: white;
 
-        <div class="menu-decoration">🌺 🌿 🌺</div>
+    border: none;
+    padding: 15px 30px;
 
-        <h1>🌸 UGADI 🌸</h1>
+    border-radius: 14px;
+    font-size: 17px;
+    font-weight: bold;
 
-        <h2>The Six Tastes of Life</h2>
+    cursor: pointer;
+    width: 85%;
+    max-width: 330px;
 
-        <p class="welcome-text">
-            Welcome to our beautiful Telugu village!
-        </p>
+    box-shadow: 0 5px 12px rgba(0,0,0,0.18);
 
-        <p>
-            The six ingredients of Ugadi Pachadi have disappeared.
-            Explore the village, meet its people, collect all six
-            ingredients and save the festival!
-        </p>
+    transition: 0.25s ease;
+}
 
-        <div class="menu-buttons">
-            <button id="startButton">🎮 PLAY GAME</button>
+button:hover {
+    background: linear-gradient(135deg, #b23a2b, #8f2d20);
+    transform: translateY(-3px) scale(1.03);
+    box-shadow: 0 8px 18px rgba(0,0,0,0.23);
+}
 
-            <button id="howToPlayButton" class="secondary-button">
-                📖 HOW TO PLAY
-            </button>
+button:active {
+    transform: scale(0.97);
+}
 
-            <button id="storyButton" class="secondary-button">
-                🌼 FESTIVAL STORY
-            </button>
+.secondary-button {
+    background: linear-gradient(135deg, #588157, #386641);
+}
 
-            <button id="musicButton">🔇 Music: OFF</button>
-        </div>
+.secondary-button:hover {
+    background: linear-gradient(135deg, #386641, #243f29);
+}
 
-        <!-- How to Play -->
-        <div id="howToPlayPanel" class="info-panel" style="display:none;">
+/* INFORMATION PANELS */
 
-            <h2>🎮 How to Play</h2>
+.info-panel {
+    background: #fff8e7;
+    border: 2px solid #e9b949;
+    border-radius: 18px;
 
-            <p>⬆️⬇️⬅️➡️ Use Arrow Keys or W A S D to move.</p>
-            <p>🥭 Walk near ingredients to collect them.</p>
-            <p>👵 Walk near villagers and press E to talk.</p>
-            <p>🥣 Collect all six ingredients and prepare Pachadi.</p>
-            <p>⌨️ Press SPACE or ENTER when prompted to mix Pachadi.</p>
+    padding: 20px;
+    margin-top: 22px;
 
-            <button id="closeHowToPlay" class="secondary-button">
-                CLOSE
-            </button>
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
 
-        </div>
+    animation: appear 0.4s ease;
+}
 
-        <!-- Festival Story -->
-        <div id="storyPanel" class="info-panel" style="display:none;">
+.info-panel h2 {
+    color: #b23a2b;
+}
 
-            <h2>🌸 The Story of Ugadi</h2>
+.info-panel p {
+    font-size: 15px;
+}
 
-            <p>
-                Ugadi marks the beginning of a new year in Telugu
-                tradition. It brings hope, happiness and fresh beginnings.
-            </p>
+/* ACTUAL GAME SCREEN */
 
-            <p>Ugadi Pachadi has six special tastes:</p>
+#game-screen {
+    width: 95%;
+    max-width: 950px;
 
-            <p>🌿 Neem – Sadness</p>
-            <p>🍯 Jaggery – Happiness</p>
-            <p>🥭 Mango – Surprise</p>
-            <p>🌶️ Chilli – Anger</p>
-            <p>🍋 Tamarind – Challenges</p>
-            <p>🧂 Salt – Balance</p>
+    text-align: center;
 
-            <p>
-                Together, they remind us that life is a mixture
-                of different experiences. Welcome every moment!
-            </p>
+    background: #fff8e7;
+    padding: 20px;
 
-            <button id="closeStory" class="secondary-button">
-                CLOSE
-            </button>
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
 
-        </div>
+/* SCORE BOARD */
 
-        <div class="menu-decoration">🌼 HAPPY UGADI 🌼</div>
+#score-board {
+    background: linear-gradient(135deg, #386641, #588157);
+    color: white;
 
-    </div>
+    padding: 12px;
+    border-radius: 10px;
 
+    font-size: 18px;
+    font-weight: bold;
 
-    <!-- Game Screen -->
-    <div id="game-screen" style="display:none;">
+    margin-bottom: 15px;
+}
 
-        <h2>🌿 Explore the Ugadi Village 🌿</h2>
+/* GAME CANVAS */
 
-        <div id="score-board">
-            Ingredients Collected:
-            <span id="score">0</span> / 6
-        </div>
+#gameCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
 
-        <canvas id="gameCanvas" width="900" height="520"></canvas>
+    border: 5px solid #8b5e34;
+    border-radius: 12px;
 
-        <p id="game-instructions">
-            Use ARROW KEYS or W A S D to move.
-            Walk near ingredients to collect them!
-        </p>
+    background: #9acb76;
 
-        <p id="message"></p>
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+}
 
-    </div>
+/* GAME INSTRUCTIONS */
 
+#game-instructions {
+    color: #654321;
+    font-weight: bold;
+}
 
-    <!-- Background Music -->
-    <audio
-        id="backgroundMusic"
-        src="./assets/ugadimusic.mp3"
-        loop
-        preload="auto">
-    </audio>
+#message {
+    color: #b23a2b;
+    font-size: 20px;
+    font-weight: bold;
+}
 
+/* MOBILE CONTROLS - HIDDEN ON DESKTOP */
 
-    <script src="game.js"></script>
+#mobile-controls {
+    display: none;
+}
 
+/* MOBILE SCREEN */
 
-    <!-- Menu and Music Controls -->
-    <script>
+@media (max-width: 768px) {
 
-        const ugadiAudioElement =
-            document.getElementById("backgroundMusic");
+    body {
+        align-items: flex-start;
+        padding: 12px 6px;
+    }
 
-        const ugadiMusicToggle =
-            document.getElementById("musicButton");
+    #game-container {
+        padding: 22px 15px;
+        width: 100%;
+    }
 
-        const ugadiStartControl =
-            document.getElementById("startButton");
+    p {
+        font-size: 15px;
+    }
 
-        const ugadiHowButton =
-            document.getElementById("howToPlayButton");
+    button {
+        width: 100%;
+    }
 
-        const ugadiStoryButton =
-            document.getElementById("storyButton");
+    #game-screen {
+        width: 100%;
+        padding: 10px 7px;
+        border-radius: 14px;
+    }
 
-        const ugadiHowPanel =
-            document.getElementById("howToPlayPanel");
+    #game-screen h2 {
+        font-size: 19px;
+    }
 
-        const ugadiStoryPanel =
-            document.getElementById("storyPanel");
+    #score-board {
+        font-size: 15px;
+        padding: 10px;
+    }
 
-        const ugadiMenu =
-            document.getElementById("game-container");
+    #gameCanvas {
+        width: 100%;
+        height: auto;
+        border-width: 3px;
+    }
 
-        const ugadiGameScreen =
-            document.getElementById("game-screen");
+    /* MOBILE CONTROL PANEL */
 
-        let ugadiMusicIsPlaying = false;
+    #mobile-controls {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 20px;
 
+        width: 100%;
+        margin: 18px auto 10px;
+        padding: 12px 5px;
 
-        function ugadiPlayMusic() {
+        background: linear-gradient(135deg, #fff0c2, #ffe0a3);
+        border: 2px solid #e9b949;
+        border-radius: 18px;
 
-            ugadiAudioElement.volume = 0.5;
+        touch-action: none;
+        user-select: none;
+        -webkit-user-select: none;
+    }
 
-            ugadiAudioElement.play()
-                .then(function () {
+    /* DIRECTION PAD */
 
-                    ugadiMusicIsPlaying = true;
+    .direction-controls {
+        display: grid;
 
-                    ugadiMusicToggle.textContent = "🎵 Music: ON";
+        grid-template-columns: 54px 54px 54px;
+        grid-template-rows: 54px 54px 54px;
 
-                })
-                .catch(function (error) {
+        gap: 5px;
+        justify-items: center;
+        align-items: center;
+    }
 
-                    console.error("Music error:", error);
+    .direction-button {
+        width: 54px;
+        height: 54px;
 
-                    ugadiMusicIsPlaying = false;
+        max-width: none;
+        padding: 0;
 
-                    ugadiMusicToggle.textContent = "🔇 Music: OFF";
+        border-radius: 13px;
 
-                });
-        }
+        background: linear-gradient(135deg, #588157, #386641);
 
+        color: white;
+        font-size: 23px;
+        font-weight: bold;
 
-        ugadiStartControl.addEventListener("click", function () {
+        border: 2px solid #f4c95d;
 
-            ugadiPlayMusic();
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
 
-            ugadiMenu.style.display = "none";
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+    }
 
-            ugadiGameScreen.style.display = "block";
+    .direction-button:active,
+    .direction-button.pressed {
+        background: linear-gradient(135deg, #e76f51, #b23a2b);
+        transform: scale(0.92);
+    }
 
-        });
+    .up-button {
+        grid-column: 2;
+        grid-row: 1;
+    }
 
+    .left-button {
+        grid-column: 1;
+        grid-row: 2;
+    }
 
-        ugadiMusicToggle.addEventListener("click", function () {
+    .dpad-center {
+        grid-column: 2;
+        grid-row: 2;
 
-            if (ugadiMusicIsPlaying) {
+        width: 54px;
+        height: 54px;
 
-                ugadiAudioElement.pause();
+        display: flex;
+        justify-content: center;
+        align-items: center;
 
-                ugadiMusicIsPlaying = false;
+        font-size: 25px;
 
-                ugadiMusicToggle.textContent = "🔇 Music: OFF";
+        background: #fff8e7;
+        border-radius: 50%;
+        border: 2px solid #e9b949;
+    }
 
-            } else {
+    .right-button {
+        grid-column: 3;
+        grid-row: 2;
+    }
 
-                ugadiPlayMusic();
+    .down-button {
+        grid-column: 2;
+        grid-row: 3;
+    }
 
-            }
+    /* TALK AND MIX BUTTONS */
 
-        });
+    .action-controls {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
 
+        width: 125px;
+    }
 
-        ugadiHowButton.addEventListener("click", function () {
+    .action-button {
+        width: 100%;
+        max-width: none;
 
-            ugadiHowPanel.style.display = "block";
+        min-height: 58px;
+        padding: 12px 8px;
 
-            ugadiStoryPanel.style.display = "none";
+        font-size: 16px;
+        border-radius: 14px;
 
-        });
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
 
+    .talk-button {
+        background: linear-gradient(135deg, #e76f51, #b23a2b);
+    }
 
-        ugadiStoryButton.addEventListener("click", function () {
+    .mix-button {
+        background: linear-gradient(135deg, #e5a323, #bd781b);
+    }
 
-            ugadiStoryPanel.style.display = "block";
+    .action-button:active {
+        transform: scale(0.94);
+    }
 
-            ugadiHowPanel.style.display = "none";
+    #game-instructions {
+        font-size: 13px;
+        line-height: 1.5;
+    }
 
-        });
+    #message {
+        font-size: 16px;
+    }
+}
 
+/* VERY SMALL PHONES */
 
-        document.getElementById("closeHowToPlay")
-            .addEventListener("click", function () {
+@media (max-width: 380px) {
 
-                ugadiHowPanel.style.display = "none";
+    #mobile-controls {
+        gap: 10px;
+    }
 
-            });
+    .direction-controls {
+        grid-template-columns: 48px 48px 48px;
+        grid-template-rows: 48px 48px 48px;
+        gap: 4px;
+    }
 
+    .direction-button {
+        width: 48px;
+        height: 48px;
+        font-size: 20px;
+    }
 
-        document.getElementById("closeStory")
-            .addEventListener("click", function () {
+    .dpad-center {
+        width: 48px;
+        height: 48px;
+        font-size: 21px;
+    }
 
-                ugadiStoryPanel.style.display = "none";
+    .action-controls {
+        width: 105px;
+    }
 
-            });
+    .action-button {
+        font-size: 14px;
+        min-height: 52px;
+    }
 
-    </script>
-
-</body>
-</html>
+}
